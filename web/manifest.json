@@ -1,11 +1,11 @@
 {
-    "name": "studylog",
-    "short_name": "studylog",
+    "name": "StudyLog",
+    "short_name": "StudyLog",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F5F5F5",
+    "theme_color": "#B8141B",
+    "description": "Aplikasi catatan perkuliahan dan jadwal kuliah offline-first.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
