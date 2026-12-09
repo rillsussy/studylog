@@ -47,6 +47,8 @@ class StudyLogApp extends StatelessWidget {
       title: 'StudyLog',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
       home: const BerandaPage(),
     );
   }
