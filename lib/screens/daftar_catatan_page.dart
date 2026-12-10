@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../motion/motion_widgets.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../viewmodels/catatan_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
 import '../viewmodels/kategori_view_model.dart';
+import '../widgets/expressive_floating_nav_bar.dart';
 import 'detail_catatan_page.dart';
 import 'form_catatan_page.dart';
 import 'jadwal_page.dart';
@@ -113,25 +116,40 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
           );
         } else {
           body = ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              4,
+              16,
+              ExpressiveFloatingNavBar.scrollBottomPaddingWithFab,
+            ),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, i) {
               final c = items[i];
               final kat = kategoriVm.cariById(c.kategoriId);
               final snippet = c.isi.replaceAll('\n', ' ').trim();
-              final accentColor = kat != null ? Color(kat.warna) : cs.primary;
+              final katColor = kat != null
+                  ? AppTheme.adaptiveCategoryColor(
+                      Color(kat.warna),
+                      Theme.of(context).brightness,
+                    )
+                  : null;
+              final accentColor = katColor ?? cs.primary;
 
-              return Card(
-                margin: EdgeInsets.zero,
-                clipBehavior: Clip.antiAlias,
-                elevation: 0,
-                color: cs.surfaceContainerLow,
-                surfaceTintColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: ListTile(
+              return PressableScale(
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  elevation: 0,
+                  color: cs.surfaceContainerLow,
+                  surfaceTintColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+                    side: BorderSide(
+                      color: cs.outlineVariant.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: ListTile(
                   contentPadding: const EdgeInsets.fromLTRB(16, 10, 8, 12),
                   titleAlignment: ListTileTitleAlignment.top,
                   title: Column(
@@ -238,8 +256,7 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Color(kat.warna)
-                                      .withValues(alpha: 0.14),
+                                  color: katColor!.withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
@@ -249,7 +266,7 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                                       width: 6,
                                       height: 6,
                                       decoration: BoxDecoration(
-                                        color: Color(kat.warna),
+                                        color: katColor,
                                         shape: BoxShape.circle,
                                       ),
                                     ),
@@ -258,7 +275,7 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                                       kat.nama,
                                       style: tt.labelSmall?.copyWith(
                                         fontWeight: FontWeight.w600,
-                                        color: Color(kat.warna),
+                                        color: katColor,
                                       ),
                                     ),
                                   ],
@@ -272,11 +289,16 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                   trailing: IconButton(
                     tooltip: c.favorit ? 'Hapus favorit' : 'Tandai favorit',
                     visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      c.favorit ? Icons.star : Icons.star_border,
-                      color: c.favorit
-                          ? Colors.amber.shade700
-                          : cs.onSurfaceVariant,
+                    icon: SmoothIconSwap(
+                      child: Icon(
+                        c.favorit ? Icons.star : Icons.star_border,
+                        key: ValueKey('list_fav_${c.id}_${c.favorit}'),
+                        color: c.favorit
+                            ? (Theme.of(context).brightness == Brightness.dark
+                                  ? cs.primary
+                                  : AppTheme.crimson)
+                            : cs.onSurfaceVariant,
+                      ),
                     ),
                     onPressed: () => vm.toggleFavorit(c),
                   ),
@@ -287,24 +309,32 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                     ),
                   ),
                 ),
+              ),
               );
             },
           );
         }
 
         return Scaffold(
+          extendBody: widget.tampilkanNavBar,
           appBar: AppBar(
             automaticallyImplyLeading: widget.tampilkanNavBar,
             title: const Text('Catatan Kuliah'),
             actions: [
-              IconButton(
+              IconButton.filledTonal(
                 key: const Key('tombol_urut'),
                 tooltip: vm.urutTerbaru
                     ? 'Urutan: Terbaru (ketuk untuk Terlama)'
                     : 'Urutan: Terlama (ketuk untuk Terbaru)',
-                icon: Icon(vm.urutTerbaru ? Icons.south : Icons.north),
+                icon: SmoothIconSwap(
+                  child: Icon(
+                    vm.urutTerbaru ? Icons.south : Icons.north,
+                    key: ValueKey('urut_${vm.urutTerbaru}'),
+                  ),
+                ),
                 onPressed: () => vm.setUrutTerbaru(!vm.urutTerbaru),
               ),
+              const SizedBox(width: 8),
             ],
           ),
           body: Column(
@@ -314,10 +344,13 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                 child: Container(
-                  height: 52,
+                  height: 54,
                   decoration: BoxDecoration(
                     color: cs.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(
+                      color: cs.outlineVariant.withValues(alpha: 0.45),
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: TextField(
@@ -394,7 +427,9 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                           size: 16,
                           color: vm.hanyaFavorit
                               ? cs.onSecondaryContainer
-                              : Colors.amber.shade700,
+                              : (Theme.of(context).brightness == Brightness.dark
+                                    ? cs.primary
+                                    : AppTheme.crimson),
                         ),
                         label: const Text('Favorit'),
                         selected: vm.hanyaFavorit,
@@ -437,7 +472,11 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                             padding: const EdgeInsets.only(right: 8),
                             child: FilterChip(
                               avatar: CircleAvatar(
-                                backgroundColor: Color(k.warna),
+                                backgroundColor:
+                                    AppTheme.adaptiveCategoryColor(
+                                  Color(k.warna),
+                                  Theme.of(context).brightness,
+                                ),
                                 radius: 5,
                               ),
                               label: Text(k.nama),
@@ -512,16 +551,21 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
               Expanded(child: body),
             ],
           ),
-          floatingActionButton: FloatingActionButton(
-            tooltip: 'Tambah Catatan Baru',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FormCatatanPage()),
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.only(
+              bottom: ExpressiveFloatingNavBar.fabBottomPadding,
             ),
-            child: const Icon(Icons.edit_note, size: 28),
+            child: FloatingActionButton(
+              tooltip: 'Tambah Catatan Baru',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FormCatatanPage()),
+              ),
+              child: const Icon(Icons.edit_note, size: 28),
+            ),
           ),
           bottomNavigationBar: widget.tampilkanNavBar
-              ? NavigationBar(
+              ? ExpressiveFloatingNavBar(
                   selectedIndex: 1,
                   onDestinationSelected: (i) {
                     if (i == 0) {
@@ -538,28 +582,6 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
                       );
                     }
                   },
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.dashboard_outlined),
-                      selectedIcon: Icon(Icons.dashboard),
-                      label: 'Dashboard',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book),
-                      label: 'Catatan',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.calendar_today_outlined),
-                      selectedIcon: Icon(Icons.calendar_today),
-                      label: 'Jadwal',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.person_outline),
-                      selectedIcon: Icon(Icons.person),
-                      label: 'Profil',
-                    ),
-                  ],
                 )
               : null,
         );
