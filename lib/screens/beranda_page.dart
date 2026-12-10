@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/jadwal.dart';
+import '../motion/motion_tokens.dart';
+import '../motion/motion_widgets.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../viewmodels/catatan_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
 import '../viewmodels/profil_view_model.dart';
+import '../widgets/expressive_floating_nav_bar.dart';
 import 'daftar_catatan_page.dart';
 import 'form_catatan_page.dart';
 import 'jadwal_page.dart';
@@ -30,6 +34,7 @@ class BerandaPage extends StatefulWidget {
 
 class _BerandaPageState extends State<BerandaPage> {
   int _tabIndex = 0;
+  int _previousTabIndex = 0;
 
   void _catat(BuildContext context, Jadwal j) {
     Navigator.push(
@@ -57,18 +62,7 @@ class _BerandaPageState extends State<BerandaPage> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: cs.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.school_rounded,
-                size: 20,
-                color: cs.onPrimaryContainer,
-              ),
-            ),
+            const StudyLogLogo(key: Key('app_logo_beranda'), size: 36),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
@@ -85,28 +79,33 @@ class _BerandaPageState extends State<BerandaPage> {
           ],
         ),
         actions: [
-          IconButton(
+          IconButton.filledTonal(
             tooltip: 'Cari Catatan',
-            icon: Icon(Icons.search, color: cs.onSurfaceVariant),
+            icon: const Icon(Icons.search),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const DaftarCatatanPage()),
             ),
           ),
-          IconButton(
+          IconButton.filledTonal(
             key: const Key('tombol_tentang'),
             tooltip: 'Tentang Aplikasi',
-            icon: Icon(Icons.info_outline, color: cs.onSurfaceVariant),
+            icon: const Icon(Icons.info_outline),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const TentangPage()),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+        padding: const EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          ExpressiveFloatingNavBar.scrollBottomPaddingWithFab,
+        ),
         children: [
           // Greeting & Sub-header dengan pill kelas/semester responsif
           Row(
@@ -172,7 +171,7 @@ class _BerandaPageState extends State<BerandaPage> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Hero Section: Kuliah Berlangsung / Berikutnya
           if (aktif != null)
@@ -187,7 +186,7 @@ class _BerandaPageState extends State<BerandaPage> {
               waktu: status.waktuBerikutnya,
             ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Bento Ringkasan Akademik
           Consumer<CatatanViewModel>(
@@ -199,7 +198,7 @@ class _BerandaPageState extends State<BerandaPage> {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Navigasi Cepat Utama (Equal-height M3 tonal action cards)
           IntrinsicHeight(
@@ -239,7 +238,7 @@ class _BerandaPageState extends State<BerandaPage> {
             ),
           ),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
 
           // Quick Actions: Catat Cepat Mata Kuliah
           Column(
@@ -270,11 +269,9 @@ class _BerandaPageState extends State<BerandaPage> {
                 ActionChip(
                   backgroundColor: cs.surfaceContainerLow,
                   side: BorderSide(
-                    color: cs.outlineVariant.withValues(alpha: 0.3),
+                    color: cs.outlineVariant.withValues(alpha: 0.35),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+                  shape: const StadiumBorder(),
                   avatar: CircleAvatar(
                     backgroundColor: cs.primaryContainer,
                     radius: 12,
@@ -301,20 +298,25 @@ class _BerandaPageState extends State<BerandaPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: 'Catat Kuliah',
-        icon: const Icon(Icons.add),
-        label: const Text('Catat Kuliah'),
-        onPressed: () {
-          if (aktif != null) {
-            _catat(context, aktif);
-          } else {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FormCatatanPage()),
-            );
-          }
-        },
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(
+          bottom: ExpressiveFloatingNavBar.fabBottomPadding,
+        ),
+        child: FloatingActionButton.extended(
+          tooltip: 'Catat Kuliah',
+          icon: const Icon(Icons.add),
+          label: const Text('Catat Kuliah'),
+          onPressed: () {
+            if (aktif != null) {
+              _catat(context, aktif);
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FormCatatanPage()),
+              );
+            }
+          },
+        ),
       ),
     );
 
@@ -331,52 +333,46 @@ class _BerandaPageState extends State<BerandaPage> {
       _ => dashboardTab,
     };
 
+    final int direction = _tabIndex >= _previousTabIndex ? 1 : -1;
+
     return Scaffold(
+      extendBody: true,
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
+        duration: AppMotion.duration(context, AppMotion.tabInDuration),
+        reverseDuration: AppMotion.duration(context, AppMotion.tabOutDuration),
+        switchInCurve: AppMotion.open,
+        switchOutCurve: AppMotion.exit,
         transitionBuilder: (child, animation) {
+          if (AppMotion.reduceMotion(context)) {
+            return child;
+          }
           final slide = Tween<Offset>(
-            begin: const Offset(0, 0.015),
+            begin: Offset(direction * AppMotion.tabSlideDx, 0),
             end: Offset.zero,
+          ).animate(animation);
+          final scale = Tween<double>(
+            begin: 0.985,
+            end: 1.0,
           ).animate(animation);
           return FadeTransition(
             opacity: animation,
-            child: SlideTransition(position: slide, child: child),
+            child: SlideTransition(
+              position: slide,
+              child: ScaleTransition(scale: scale, child: child),
+            ),
           );
         },
         child: tabContent,
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: ExpressiveFloatingNavBar(
         selectedIndex: _tabIndex,
-        animationDuration: const Duration(milliseconds: 350),
         onDestinationSelected: (i) {
           if (i == _tabIndex) return;
-          setState(() => _tabIndex = i);
+          setState(() {
+            _previousTabIndex = _tabIndex;
+            _tabIndex = i;
+          });
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Catatan',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: 'Jadwal',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
       ),
     );
   }
@@ -400,30 +396,39 @@ class _TombolAksiTonal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Material(
-      color: containerColor,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 22, color: contentColor),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tt.labelLarge?.copyWith(
-                  color: contentColor,
-                  fontWeight: FontWeight.w600,
+    return PressableScale(
+      child: Material(
+        color: containerColor,
+        borderRadius: BorderRadius.circular(26),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: contentColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 19, color: contentColor),
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelLarge?.copyWith(
+                    color: contentColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -450,9 +455,10 @@ class _KartuKuliahAktif extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: cs.primaryContainer,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: cs.primary.withValues(alpha: 0.22)),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -465,7 +471,7 @@ class _KartuKuliahAktif extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: cs.errorContainer,
+                    color: cs.surface.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -474,8 +480,8 @@ class _KartuKuliahAktif extends StatelessWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: BoxDecoration(
-                          color: cs.error,
+                        decoration: const BoxDecoration(
+                          color: AppTheme.crimson,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -486,7 +492,7 @@ class _KartuKuliahAktif extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: tt.labelSmall?.copyWith(
-                            color: cs.onErrorContainer,
+                            color: cs.onSurface,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.4,
                           ),
@@ -519,7 +525,7 @@ class _KartuKuliahAktif extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             jadwal.nama,
-            style: tt.titleLarge?.copyWith(
+            style: tt.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: cs.onPrimaryContainer,
               height: 1.2,
@@ -570,10 +576,10 @@ class _KartuKuliahAktif extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: cs.surface.withValues(alpha: 0.72),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               children: [
@@ -617,7 +623,7 @@ class _KartuKuliahAktif extends StatelessWidget {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            height: 48,
+            height: 52,
             child: FilledButton.icon(
               key: const Key('tombol_catat_sekarang'),
               icon: const Icon(Icons.edit_square, size: 18),
@@ -646,9 +652,10 @@ class _KartuTidakAdaKuliah extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -685,7 +692,7 @@ class _KartuTidakAdaKuliah extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -731,10 +738,11 @@ class _BentoRingkasanAkademik extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -784,7 +792,7 @@ class _BentoRingkasanAkademik extends StatelessWidget {
                 Expanded(
                   child: _ItemBento(
                     icon: Icons.notes_rounded,
-                    angka: '$totalCatatan',
+                    angka: totalCatatan,
                     label: 'Catatan\nTersimpan',
                     containerColor: cs.primaryContainer,
                     contentColor: cs.onPrimaryContainer,
@@ -794,7 +802,7 @@ class _BentoRingkasanAkademik extends StatelessWidget {
                 Expanded(
                   child: _ItemBento(
                     icon: Icons.library_books_outlined,
-                    angka: '$totalMatkul',
+                    angka: totalMatkul,
                     label: 'Mata Kuliah\nAktif',
                     containerColor: cs.secondaryContainer,
                     contentColor: cs.onSecondaryContainer,
@@ -804,7 +812,7 @@ class _BentoRingkasanAkademik extends StatelessWidget {
                 Expanded(
                   child: _ItemBento(
                     icon: Icons.event_available_outlined,
-                    angka: '$jadwalHariIni',
+                    angka: jadwalHariIni,
                     label: 'Jadwal\nHari Ini',
                     containerColor: cs.tertiaryContainer,
                     contentColor: cs.onTertiaryContainer,
@@ -821,7 +829,7 @@ class _BentoRingkasanAkademik extends StatelessWidget {
 
 class _ItemBento extends StatelessWidget {
   final IconData icon;
-  final String angka;
+  final int angka;
   final String label;
   final Color containerColor;
   final Color contentColor;
@@ -838,21 +846,27 @@ class _ItemBento extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
         color: containerColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: contentColor, size: 20),
-          const SizedBox(height: 6),
-          Text(
-            angka,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tt.headlineSmall?.copyWith(
+          Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: contentColor.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: contentColor, size: 17),
+          ),
+          const SizedBox(height: 5),
+          SmoothNumberText(
+            value: angka,
+            style: tt.headlineMedium?.copyWith(
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               color: contentColor,
             ),
