@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/catatan.dart';
+import '../motion/motion_widgets.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../viewmodels/catatan_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
@@ -143,6 +145,7 @@ class DetailCatatanPage extends StatelessWidget {
               IconButton(
                 key: const Key('tombol_ubah'),
                 tooltip: 'Edit Catatan',
+                visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => Navigator.push(
                   context,
@@ -154,15 +157,24 @@ class DetailCatatanPage extends StatelessWidget {
               IconButton(
                 key: const Key('tombol_favorit'),
                 tooltip: c.favorit ? 'Hapus favorit' : 'Simpan Bintang',
-                icon: Icon(
-                  c.favorit ? Icons.star : Icons.star_border,
-                  color: c.favorit ? Colors.amber.shade700 : null,
+                visualDensity: VisualDensity.compact,
+                icon: SmoothIconSwap(
+                  child: Icon(
+                    c.favorit ? Icons.star : Icons.star_border,
+                    key: ValueKey('detail_fav_${c.favorit}'),
+                    color: c.favorit
+                        ? (Theme.of(context).brightness == Brightness.dark
+                              ? cs.primary
+                              : AppTheme.crimson)
+                        : null,
+                  ),
                 ),
                 onPressed: () => vm.toggleFavorit(c),
               ),
               IconButton(
                 key: const Key('tombol_salin'),
                 tooltip: 'Bagikan & Salin Teks',
+                visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.share_outlined),
                 onPressed: () => _salinCatatan(
                   context,
@@ -174,6 +186,7 @@ class DetailCatatanPage extends StatelessWidget {
               IconButton(
                 key: const Key('tombol_hapus'),
                 tooltip: 'Hapus',
+                visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.delete_outline, color: cs.error),
                 onPressed: () => _konfirmasiHapus(context, vm, c.judul),
               ),
@@ -187,7 +200,10 @@ class DetailCatatanPage extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: cs.outlineVariant.withValues(alpha: 0.45),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,33 +245,40 @@ class DetailCatatanPage extends StatelessWidget {
                           ),
                         ),
                         if (kategori != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Color(kategori.warna)
-                                  .withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CircleAvatar(
-                                  backgroundColor: Color(kategori.warna),
-                                  radius: 4,
+                          Builder(
+                            builder: (context) {
+                              final katColor = AppTheme.adaptiveCategoryColor(
+                                Color(kategori.warna),
+                                Theme.of(context).brightness,
+                              );
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 5,
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  kategori.nama,
-                                  style: tt.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(kategori.warna),
-                                  ),
+                                decoration: BoxDecoration(
+                                  color: katColor.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
-                              ],
-                            ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CircleAvatar(
+                                      backgroundColor: katColor,
+                                      radius: 4,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      kategori.nama,
+                                      style: tt.labelMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: katColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                         if (c.topik.trim().isNotEmpty)
                           Container(
@@ -305,7 +328,10 @@ class DetailCatatanPage extends StatelessWidget {
                                 Icon(
                                   Icons.star,
                                   size: 14,
-                                  color: Colors.amber.shade700,
+                                  color: Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? cs.primary
+                                      : AppTheme.crimson,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -411,7 +437,10 @@ class DetailCatatanPage extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: cs.outlineVariant.withValues(alpha: 0.45),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
