@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../data/database_helper.dart';
 import '../data/profil_repository.dart';
 import '../models/profil.dart';
+import '../motion/motion_widgets.dart';
 import '../viewmodels/profil_view_model.dart';
+import '../widgets/expressive_floating_nav_bar.dart';
 
 /// Halaman Profil Mahasiswa dengan desain Google Material 3 (Material You).
 class TentangPage extends StatefulWidget {
@@ -206,7 +208,19 @@ class _TentangPageState extends State<TentangPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tentang Aplikasi'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            StudyLogLogo(size: 28),
+            SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                'Tentang Aplikasi',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton.filledTonal(
             tooltip: 'Edit Profil Mahasiswa',
@@ -217,7 +231,12 @@ class _TentangPageState extends State<TentangPage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+        padding: const EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          ExpressiveFloatingNavBar.scrollBottomPadding,
+        ),
         children: [
           // Material 3 Hero Profile Surface Container
           Card(
@@ -225,7 +244,10 @@ class _TentangPageState extends State<TentangPage> {
             elevation: 0,
             color: cs.surfaceContainerLow,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(32),
+              side: BorderSide(
+                color: cs.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
@@ -305,7 +327,10 @@ class _TentangPageState extends State<TentangPage> {
             color: cs.surfaceContainerLow,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(28),
+              side: BorderSide(
+                color: cs.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
             child: Column(
               children: [

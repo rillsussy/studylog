@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/jadwal.dart';
 import '../viewmodels/jadwal_view_model.dart';
+import '../widgets/expressive_floating_nav_bar.dart';
 import 'daftar_catatan_page.dart';
 import 'form_catatan_page.dart';
 import 'tentang_page.dart';
@@ -380,6 +381,7 @@ class _JadwalPageState extends State<JadwalPage> {
     final tt = Theme.of(context).textTheme;
 
     return Scaffold(
+      extendBody: widget.tampilkanNavBar,
       appBar: AppBar(
         automaticallyImplyLeading: widget.tampilkanNavBar,
         title: const Text('Jadwal Kuliah'),
@@ -440,7 +442,12 @@ class _JadwalPageState extends State<JadwalPage> {
               ),
             )
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                12,
+                16,
+                ExpressiveFloatingNavBar.scrollBottomPaddingWithFab,
+              ),
               itemCount: items.length,
               itemBuilder: (context, i) {
                 final j = items[i];
@@ -453,7 +460,12 @@ class _JadwalPageState extends State<JadwalPage> {
                       ? cs.primaryContainer.withValues(alpha: 0.45)
                       : cs.surfaceContainerLow,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(28),
+                    side: BorderSide(
+                      color: isToday
+                          ? cs.primary.withValues(alpha: 0.25)
+                          : cs.outlineVariant.withValues(alpha: 0.45),
+                    ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Padding(
@@ -624,14 +636,19 @@ class _JadwalPageState extends State<JadwalPage> {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: 'Tambah Mata Kuliah',
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Jadwal'),
-        onPressed: () => _dialogTambahJadwal(context, vm),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(
+          bottom: ExpressiveFloatingNavBar.fabBottomPadding,
+        ),
+        child: FloatingActionButton.extended(
+          tooltip: 'Tambah Mata Kuliah',
+          icon: const Icon(Icons.add),
+          label: const Text('Tambah Jadwal'),
+          onPressed: () => _dialogTambahJadwal(context, vm),
+        ),
       ),
       bottomNavigationBar: widget.tampilkanNavBar
-          ? NavigationBar(
+          ? ExpressiveFloatingNavBar(
               selectedIndex: _tabIndex,
               onDestinationSelected: (i) {
                 if (i == _tabIndex) return;
@@ -651,28 +668,6 @@ class _JadwalPageState extends State<JadwalPage> {
                   );
                 }
               },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.dashboard_outlined),
-                  selectedIcon: Icon(Icons.dashboard),
-                  label: 'Dashboard',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book),
-                  label: 'Catatan',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_today_outlined),
-                  selectedIcon: Icon(Icons.calendar_today),
-                  label: 'Jadwal',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  selectedIcon: Icon(Icons.person),
-                  label: 'Profil',
-                ),
-              ],
             )
           : null,
     );
