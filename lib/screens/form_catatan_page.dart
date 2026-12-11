@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../models/catatan.dart';
 import '../models/jadwal.dart';
+import '../motion/motion_tokens.dart';
+import '../motion/motion_widgets.dart';
 import '../utils/format.dart';
 import '../viewmodels/catatan_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
@@ -354,19 +356,30 @@ class _FormCatatanPageState extends State<FormCatatanPage> {
                     validator: (v) =>
                         v == null ? 'Mata kuliah wajib diisi' : null,
                   ),
-                  if (_jadwalId == _lainnya) ...[
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('field_mata_kuliah'),
-                      controller: _mataKuliahController,
-                      decoration: _m3InputDecoration(
-                        cs,
-                        labelText: 'Nama Mata Kuliah',
-                        prefixIcon: const Icon(Icons.book_outlined),
-                      ),
-                      validator: (v) => _wajibDiisi(v, 'Nama mata kuliah'),
+                  AnimatedSize(
+                    duration: AppMotion.duration(
+                      context,
+                      AppMotion.stateDuration,
                     ),
-                  ],
+                    curve: AppMotion.open,
+                    alignment: Alignment.topCenter,
+                    child: _jadwalId == _lainnya
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: TextFormField(
+                              key: const Key('field_mata_kuliah'),
+                              controller: _mataKuliahController,
+                              decoration: _m3InputDecoration(
+                                cs,
+                                labelText: 'Nama Mata Kuliah',
+                                prefixIcon: const Icon(Icons.book_outlined),
+                              ),
+                              validator: (v) =>
+                                  _wajibDiisi(v, 'Nama mata kuliah'),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   const SizedBox(height: 16),
                 ],
 
@@ -501,11 +514,14 @@ class _FormCatatanPageState extends State<FormCatatanPage> {
                           : cs.onPrimary,
                       shape: const StadiumBorder(),
                     ),
-                    icon: Icon(
-                      _tersimpan
-                          ? Icons.check_circle_outline
-                          : Icons.save_outlined,
-                      size: 20,
+                    icon: SmoothIconSwap(
+                      child: Icon(
+                        _tersimpan
+                            ? Icons.check_circle_outline
+                            : Icons.save_outlined,
+                        key: ValueKey('simpan_icon_$_tersimpan'),
+                        size: 20,
+                      ),
                     ),
                     label: Text(
                       _menyimpan
